@@ -366,7 +366,24 @@ if __name__ == "__main__":
             "Usage: uv run server.py <allowed_directory> [other_directories...]", file=sys.stderr)
         sys.exit(1)
 
+def main():
+    """Main entry point for uvx execution"""
+    args = sys.argv[1:]
+
+    # Try to get directories from environment variable if no args provided
+    if not args:
+        zim_dirs = os.environ.get("ZIM_DIRECTORIES", "")
+        if zim_dirs:
+            args = zim_dirs.split(",")
+
+    if not args:
+        print(
+            "Usage: uv run server.py <allowed_directory> [other_directories...]", file=sys.stderr)
+        print("Or set ZIM_DIRECTORIES environment variable with comma-separated paths", file=sys.stderr)
+        sys.exit(1)
+
     try:
+        global path_manager
         path_manager = PathManager(args)
         print(
             f"ZIM MCP server started, allowed directories: {', '.join(args)}", file=sys.stderr)
@@ -375,3 +392,7 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"Server startup error: {str(e)}", file=sys.stderr)
         sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
